@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+  <meta http-equiv="cache-control" content="no-store" />
+  <meta http-equiv="pragma" content="no-cache" />
+  <meta http-equiv="expires" content="0" />
+  <title>Шахматы · Игра с ботом</title>
+  <link rel="stylesheet" href="style.css?v=15" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>♚</text></svg>" />
+</head>
+<body>
+  <!-- ============ START SCREEN ============ -->
+  <div class="start-screen" id="startScreen">
+    <div class="start-inner">
+      <div class="start-brand">
+        <span class="brand-icon big">♞</span>
+        <h1>Шахматы</h1>
+        <p class="start-sub">Игра с ботом · Stockfish</p>
+      </div>
+
+      <div class="level-grid" id="levelGrid" role="group" aria-label="Уровень сложности">
+        <button class="level-card" data-level="0"><span class="lv-name">Новичок</span><span class="lv-desc">Бот часто ошибается</span></button>
+        <button class="level-card" data-level="1"><span class="lv-name">Лёгкий</span><span class="lv-desc">Иногда ошибается</span></button>
+        <button class="level-card active" data-level="2"><span class="lv-name">Средний</span><span class="lv-desc">Рассуждает по-настоящему</span></button>
+        <button class="level-card" data-level="3"><span class="lv-name">Умный</span><span class="lv-desc">Сильный бот</span></button>
+        <button class="level-card" data-level="4"><span class="lv-name">Груз</span><span class="lv-desc">Очень сильный бот</span></button>
+      </div>
+
+      <div class="start-options">
+        <div class="opt">
+          <span class="opt-label">Твой цвет</span>
+          <div class="segmented" id="colorSegmented" role="group" aria-label="Ваш цвет">
+            <button class="seg active" data-color="white">Белые</button>
+            <button class="seg" data-color="black">Чёрные</button>
+          </div>
+        </div>
+        <div class="opt">
+          <span class="opt-label">Фигуры</span>
+          <select id="pieceSetSelect" class="select"></select>
+        </div>
+        <div class="opt">
+          <span class="opt-label">Палитра доски</span>
+          <select id="themeSelect" class="select">
+            <option value="dark">Тёмная (неон)</option>
+            <option value="brown">Коричневый</option>
+            <option value="green">Зелёный</option>
+            <option value="ocean">Океан</option>
+            <option value="sand">Песочная</option>
+          </select>
+        </div>
+      </div>
+
+      <button class="btn btn-primary btn-lg" id="playBtn">Играть</button>
+      <p class="start-hint">Выбери уровень и цвет — доска откроется на весь экран.</p>
+    </div>
+  </div>
+
+  <!-- ============ GAME SCREEN (fullscreen) ============ -->
+  <div class="game-screen" id="gameScreen" hidden>
+    <header class="game-bar">
+      <button class="icon-btn" id="backBtn" aria-label="Назад к выбору">
+        <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+      </button>
+      <div class="game-title">
+        <span id="levelPill">Средний</span>
+        <span class="dot-sep">·</span>
+        <span id="playerLabel">Вы · Белые</span>
+      </div>
+      <div class="game-bar-actions">
+        <button class="icon-btn" id="settingsBtn" aria-label="Настройки">
+          <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M19.14 12.94c.04-.31.06-.63.06-.94 0-.31-.02-.63-.07-.94l2.03-1.58c.18-.14.23-.41.12-.63l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.15.22-.15.49 0 .63l2.03 1.58c-.05.31-.09.63-.09.94s.02.63.07.94l-2.03 1.58c-.18.14-.23.41-.12.63l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.49-.12-.63l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="game-main">
+      <div class="board-column">
+        <div class="status-bar">
+          <div class="player-chip">
+            <span class="dot" id="playerDot"></span>
+            <span id="playerLabel2">Вы · Белые</span>
+          </div>
+          <div class="status-text">
+            <span id="turnIcon">♙</span>
+            <span id="statusText">Ваш ход</span>
+            <span class="eval-badge" id="evalBadge" hidden></span>
+          </div>
+          <div class="timer" id="timer">00:00</div>
+        </div>
+
+        <div class="board-wrap">
+          <div class="board" id="board" aria-label="Доска шахмат"></div>
+          <div class="result-banner" id="resultBanner" hidden>
+            <span id="resultIcon">🏆</span>
+            <span id="resultText">Победа</span>
+            <button class="btn btn-primary btn-sm" id="resultNewGame">Играть снова</button>
+          </div>
+          <div class="promo-bar" id="promoBar" hidden>
+            <span class="promo-label">Превращение:</span>
+            <div class="promo-choices" id="promoChoices"></div>
+          </div>
+        </div>
+
+        <div class="game-controls">
+          <button class="btn" id="newGameBtn">
+            <svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M17.65 6.35A7.958 7.958 0 0 0 12 4a8 8 0 1 0 7.73 10h-2.08A6 6 0 1 1 12 6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
+            Новая игра
+          </button>
+          <button class="btn" id="undoBtn">
+            <svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M12.5 8c-2.65 0-5.05.99-6.9 2.6L2 7v9h9l-3.62-3.62c1.39-1.16 3.16-1.88 5.12-1.88 3.54 0 6.55 2.31 7.6 5.5l2.37-.78C21.08 11.03 17.15 8 12.5 8z"/></svg>
+            Отменить ход
+          </button>
+          <button class="btn" id="resignBtn">Сдаться</button>
+          <span class="inline-note" id="noteBar" role="status" aria-live="polite" hidden></span>
+        </div>
+      </div>
+
+      <aside class="side-panel">
+        <div class="card card-status">
+          <h3>Статистика</h3>
+          <div class="stat-row"><span>Оценка позиции</span><span id="statEval">—</span></div>
+          <div class="stat-row"><span>Время бота</span><span id="statThink">—</span></div>
+          <div class="stat-row"><span>Ходов</span><span id="statMoves">0</span></div>
+          <div class="stat-row"><span>Фигуры на доске</span><span id="statPieces">32</span></div>
+        </div>
+
+        <div class="card" id="settingsCard">
+          <h3>Настройки</h3>
+          <label class="field">
+            <span>Фигуры (набор)</span>
+            <select id="pieceSetSelect"></select>
+          </label>
+          <label class="field">
+            <span>Палитра доски</span>
+            <select id="themeSelect2">
+              <option value="dark">Тёмная (неон)</option>
+              <option value="brown">Коричневый</option>
+              <option value="green">Зелёный</option>
+              <option value="ocean">Океан</option>
+              <option value="sand">Песочная</option>
+            </select>
+          </label>
+          <label class="field row">
+            <span>Контрастные фигуры</span>
+            <input type="checkbox" id="highContrast" />
+          </label>
+          <label class="field row">
+            <span>Подсказки ходов</span>
+            <input type="checkbox" id="showMoves" checked />
+          </label>
+          <label class="field row">
+            <span>Тёмная тема интерфейса</span>
+            <input type="checkbox" id="setDark" />
+          </label>
+        </div>
+
+        <div class="card">
+          <h3>Игра</h3>
+          <div class="moves-list" id="movesList"></div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script src="engine.js?v=15"></script>
+  <script src="script.js?v=15"></script>
+</body>
+</html>
